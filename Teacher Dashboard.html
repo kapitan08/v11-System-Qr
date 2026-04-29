@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Teacher Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<style>
+	*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+	:root{
+	  --bg:#07090f;--bg2:#0d1117;--surface:#111827;--surface2:#161d2e;
+	  --card:#1a2235;--card2:#1e2840;--border:rgba(255,255,255,0.06);
+	  --border2:rgba(255,255,255,0.10);--blue:#3b82f6;--blue-light:#60a5fa;
+	  --blue-glow:rgba(59,130,246,0.25);--teal:#14b8a6;--teal-light:#2dd4bf;
+	  --amber:#f59e0b;--red:#ef4444;--green:#10b981;--text:#f1f5f9;
+	  --text2:#94a3b8;--text3:#475569;--font:'Outfit',sans-serif;
+	  --mono:'JetBrains Mono',monospace;--r:16px;--r-sm:10px;
+	  --shadow:0 4px 24px rgba(0,0,0,0.4);--shadow-blue:0 8px 32px rgba(59,130,246,0.2);
+	  --sidebar-w:240px;
+	}
+	html,body{height:100%;font-family:var(--font);background:var(--bg);color:var(--text);}
+	::-webkit-scrollbar{width:5px;}
+	::-webkit-scrollbar-track{background:transparent;}
+	::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.08);border-radius:99px;}
+
+	/* ── APP SHELL ── */
+	.app{display:flex;height:100vh;position:relative;z-index:1;overflow:hidden;}
+
+	/* ── MOBILE OVERLAY ── */
+	.sidebar-overlay{
+	  display:none;position:fixed;inset:0;z-index:149;
+	  background:rgba(7,9,15,0.7);backdrop-filter:blur(4px);
+	}
+	.sidebar-overlay.open{display:block;}
+
+	/* ── HAMBURGER ── */
+	.hamburger{
+	  display:none;align-items:center;justify-content:center;
+	  width:38px;height:38px;border-radius:10px;border:1px solid var(--border2);
+	  background:rgba(255,255,255,0.05);cursor:pointer;flex-shrink:0;
+	  font-size:18px;transition:background 0.18s;
+	}
+	.hamburger:hover{background:rgba(255,255,255,0.10);}
+
+	/* ── SIDEBAR ── */
+	.sidebar{
+	  width:var(--sidebar-w);flex-shrink:0;
+	  background:linear-gradient(180deg,var(--surface) 0%,var(--bg2) 100%);
+	  border-right:1px solid var(--border);
+	  display:flex;flex-direction:column;overflow:hidden;position:relative;
+	  transition:transform 0.28s cubic-bezier(.4,0,.2,1);
+	  z-index:150;
+	}
+	.sidebar::after{
+	  content:'';position:absolute;top:0;right:0;width:1px;height:100%;
+	  background:linear-gradient(180deg,transparent,rgba(59,130,246,0.4),transparent);
+	}
+	.sidebar-header{padding:24px 20px 20px;border-bottom:1px solid var(--border);}
+	.brand{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+	.brand-icon{
+	  width:36px;height:36px;border-radius:10px;
+	  background:linear-gradient(135deg,var(--blue),var(--teal));
+	  display:flex;align-items:center;justify-content:center;
+	  font-size:18px;box-shadow:0 4px 12px var(--blue-glow);flex-shrink:0;
+	}
+	.brand-name{font-size:18px;font-weight:800;letter-spacing:-0.3px;}
+	.brand-name span{color:var(--blue-light);}
+	.teacher-pill{
+	  display:flex;align-items:center;gap:8px;
+	  background:rgba(255,255,255,0.04);border:1px solid var(--border);
+	  border-radius:99px;padding:6px 12px 6px 6px;
+	}
+	.teacher-avatar{
+	  width:26px;height:26px;border-radius:50%;
+	  background:linear-gradient(135deg,#3b82f6,#8b5cf6);
+	  display:flex;align-items:center;justify-content:center;
+	  font-size:11px;font-weight:700;flex-shrink:0;
+	}
+	.teacher-name{font-size:12px;font-weight:600;color:var(--text2);}
+	.nav{flex:1;padding:14px 12px;display:flex;flex-direction:column;gap:2px;overflow-y:auto;}
+	.nav-group-label{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);padding:12px 8px 4px;}
+	.nav-btn{
+	  display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--r-sm);
+	  border:none;background:none;color:var(--text2);font-family:var(--font);font-size:13px;
+	  font-weight:500;cursor:pointer;text-align:left;width:100%;transition:all 0.18s;
+	  position:relative;white-space:nowrap;
+	}
+	.nav-btn:hover{background:rgba(255,255,255,0.05);color:var(--text);}
+	.nav-btn.active{
+	  background:linear-gradient(90deg,rgba(59,130,246,0.15),rgba(59,130,246,0.05));
+	  color:var(--blue-light);border:1px solid rgba(59,130,246,0.2);
+	}
+	.nav-btn.active::before{
+	  content:'';position:absolute;left:0;top:20%;height:60%;width:3px;
+	  background:var(--blue);border-radius:0 3px 3px 0;
+	}
+	.nav-icon{
+	  width:32px;height:32px;border-radius:8px;display:flex;align-items:center;
+	  justify-content:center;font-size:15px;flex-shrink:0;
+	  background:rgba(255,255,255,0.04);transition:background 0.18s;
+	}
+	.nav-btn.active .nav-icon{background:rgba(59,130,246,0.15);}
+	.sidebar-footer{padding:14px 12px;border-top:1px solid var(--border);}
+	.logout-btn{
+	  display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--r-sm);
+	  border:none;background:none;color:var(--red);font-family:var(--font);font-size:13px;
+	  font-weight:500;cursor:pointer;width:100%;transition:all 0.18s;
+	}
+	.logout-btn:hover{background:rgba(239,68,68,0.08);}
+	.logout-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;background:rgba(239,68,68,0.08);}
+
+	/* ── MAIN ── */
+	.main{
+	  flex:1;display:flex;flex-direction:column;overflow:hidden;
+	  background:radial-gradient(ellipse 80% 50% at 50% -20%,rgba(59,130,246,0.06) 0%,transparent 70%);
+	  min-width:0;
+	}
+	.topbar{
+	  display:flex;align-items:center;justify-content:space-between;
+	  padding:16px 32px;border-bottom:1px solid var(--border);flex-shrink:0;
+	  background:rgba(13,17,23,0.8);backdrop-filter:blur(12px);gap:12px;
+	}
+	.topbar-left{display:flex;align-items:center;gap:12px;min-width:0;}
+	.topbar-title{font-size:20px;font-weight:700;letter-spacing:-0.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+	.topbar-sub{font-size:12px;color:var(--text2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+	.topbar-right{display:flex;align-items:center;gap:10px;flex-shrink:0;}
+	.date-chip{
+	  display:flex;align-items:center;gap:6px;
+	  background:var(--surface);border:1px solid var(--border);
+	  border-radius:99px;padding:6px 14px;font-size:12px;font-weight:500;color:var(--text2);
+	  font-family:var(--mono);white-space:nowrap;
+	}
+	.live-dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse-dot 2s infinite;flex-shrink:0;}
+	@keyframes pulse-dot{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(16,185,129,0.4);}50%{opacity:.7;box-shadow:0 0 0 5px rgba(16,185,129,0);}}
+
+	/* scrollable area + footer */
+	.main-scroll{flex:1;overflow-y:auto;display:flex;flex-direction:column;}
+	.content{flex:1;padding:28px 32px;}
+	.tab{display:none;animation:slideUp 0.22s ease;}
+	.tab.active{display:block;}
+	@keyframes slideUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+
+	/* ── FOOTER ── */
+	.site-footer{
+	  flex-shrink:0;padding:16px 32px;
+	  background:rgba(13,17,23,0.9);border-top:1px solid var(--border);
+	  display:flex;align-items:center;justify-content:space-between;
+	  font-size:11px;color:var(--text3);gap:12px;flex-wrap:wrap;
+	}
+	.footer-brand{display:flex;align-items:center;gap:7px;font-weight:600;color:var(--text2);}
+	.footer-brand-dot{width:7px;height:7px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--teal));}
+	.footer-links{display:flex;align-items:center;gap:16px;}
+	.footer-links a{color:var(--text3);text-decoration:none;transition:color 0.18s;}
+	.footer-links a:hover{color:var(--blue-light);}
+	.footer-copy{font-family:var(--mono);}
+
+	/* ── STATS ── */
+	.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;}
+	.stat-card{
+	  background:var(--card);border:1px solid var(--border);border-radius:var(--r);
+	  padding:20px 22px;position:relative;overflow:hidden;cursor:default;
+	  transition:transform 0.2s,border-color 0.2s;
+	}
+	.stat-card:hover{transform:translateY(-2px);border-color:var(--border2);}
+	.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--blue),var(--teal));opacity:0;transition:opacity 0.2s;}
+	.stat-card:hover::before{opacity:1;}
+	.stat-glow{position:absolute;top:-30px;right:-30px;width:100px;height:100px;border-radius:50%;opacity:0.06;pointer-events:none;}
+	.stat-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:14px;}
+	.stat-value{font-size:36px;font-weight:800;letter-spacing:-1px;font-family:var(--mono);margin-bottom:4px;}
+	.stat-label{font-size:12px;font-weight:500;color:var(--text2);}
+
+	/* ── GLASS ── */
+	.glass{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:22px;}
+	.glass-title{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text3);margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+	.glass-title::after{content:'';flex:1;height:1px;background:var(--border);}
+
+	/* ── GRIDS ── */
+	.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+
+	/* ── BAR CHART ── */
+	.bar-row{display:flex;align-items:center;gap:12px;margin-bottom:12px;}
+	.bar-label{width:110px;font-size:12px;font-weight:500;color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+	.bar-track{flex:1;height:8px;background:rgba(255,255,255,0.05);border-radius:99px;overflow:hidden;}
+	.bar-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--teal));border-radius:99px;transition:width 0.8s cubic-bezier(.4,0,.2,1);}
+	.bar-count{width:32px;text-align:right;font-family:var(--mono);font-size:12px;color:var(--text3);}
+
+	/* ── ACTIVITY ── */
+	.activity-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);}
+	.activity-item:last-child{border-bottom:none;}
+	.activity-avatar{width:36px;height:36px;border-radius:10px;flex-shrink:0;background:linear-gradient(135deg,var(--blue),#8b5cf6);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;}
+	.activity-info{flex:1;min-width:0;}
+	.activity-name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+	.activity-meta{font-size:11px;color:var(--text2);margin-top:2px;font-family:var(--mono);}
+	.activity-time{font-size:11px;color:var(--text3);font-family:var(--mono);flex-shrink:0;}
+
+	/* ── BADGES ── */
+	.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:700;font-family:var(--mono);letter-spacing:0.3px;}
+	.badge-present{background:rgba(16,185,129,0.12);color:var(--green);border:1px solid rgba(16,185,129,0.2);}
+	.badge-late{background:rgba(245,158,11,0.12);color:var(--amber);border:1px solid rgba(245,158,11,0.2);}
+	.badge-absent{background:rgba(239,68,68,0.12);color:var(--red);border:1px solid rgba(239,68,68,0.2);}
+
+	/* ── FORM ── */
+	.field{display:flex;flex-direction:column;gap:6px;}
+	.field label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:var(--text3);}
+	.field input,.field select{
+	  background:var(--surface2);border:1px solid var(--border2);border-radius:var(--r-sm);
+	  color:var(--text);font-family:var(--font);font-size:13px;font-weight:500;
+	  padding:10px 13px;outline:none;transition:border-color 0.18s,box-shadow 0.18s;
+	}
+	.field input:focus,.field select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(59,130,246,0.1);}
+	.field input::placeholder{color:var(--text3);}
+	.field select option{background:var(--surface2);}
+	.form-row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;}
+
+	/* ── BUTTONS ── */
+	.btn{display:inline-flex;align-items:center;gap:7px;padding:10px 18px;border-radius:var(--r-sm);border:none;font-family:var(--font);font-size:13px;font-weight:600;cursor:pointer;transition:all 0.18s;white-space:nowrap;}
+	.btn-primary{background:linear-gradient(135deg,var(--blue),#2563eb);color:#fff;box-shadow:0 4px 14px rgba(59,130,246,0.3);}
+	.btn-primary:hover{filter:brightness(1.1);box-shadow:0 6px 20px rgba(59,130,246,0.4);transform:translateY(-1px);}
+	.btn-ghost{background:rgba(255,255,255,0.05);color:var(--text2);border:1px solid var(--border2);}
+	.btn-ghost:hover{background:rgba(255,255,255,0.09);color:var(--text);}
+	.btn-danger{background:rgba(239,68,68,0.1);color:var(--red);border:1px solid rgba(239,68,68,0.2);}
+	.btn-danger:hover{background:rgba(239,68,68,0.18);}
+	.btn-warn{background:rgba(245,158,11,0.1);color:var(--amber);border:1px solid rgba(245,158,11,0.2);}
+	.btn-warn:hover{background:rgba(245,158,11,0.18);}
+	.btn-teal{background:rgba(20,184,166,0.1);color:var(--teal-light);border:1px solid rgba(20,184,166,0.2);}
+	.btn-teal:hover{background:rgba(20,184,166,0.18);}
+	.btn-sm{padding:7px 13px;font-size:12px;}
+
+	/* ── TABLE ── */
+	.table-wrap{background:var(--card);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;}
+	.table-header{display:grid;padding:11px 16px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text3);background:rgba(255,255,255,0.02);border-bottom:1px solid var(--border);}
+	.table-row{display:grid;padding:12px 16px;font-size:13px;font-weight:500;border-bottom:1px solid var(--border);transition:background 0.15s;align-items:center;}
+	.table-row:last-child{border-bottom:none;}
+	.table-row:hover{background:rgba(255,255,255,0.02);}
+	.cols-attend .table-header,.cols-attend .table-row{grid-template-columns:2fr 1.2fr 1.6fr 1fr;}
+	.cols-absent .table-header,.cols-absent .table-row{grid-template-columns:2fr 1.2fr 1.2fr 1fr;}
+
+	/* ── STUDENT CARDS ── */
+	.student-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;}
+	.student-card{
+	  background:var(--card);border:1px solid var(--border);border-radius:var(--r);
+	  padding:20px;display:flex;flex-direction:column;gap:0;
+	  transition:transform 0.2s,border-color 0.2s,box-shadow 0.2s;position:relative;overflow:hidden;
+	}
+	.student-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--blue),var(--teal));}
+	.student-card:hover{transform:translateY(-3px);border-color:var(--border2);box-shadow:var(--shadow);}
+	.student-avatar{width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,#3b82f6,#8b5cf6);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;margin-bottom:14px;box-shadow:0 6px 16px rgba(59,130,246,0.25);}
+	.student-name{font-size:15px;font-weight:700;margin-bottom:4px;}
+	.student-id{font-size:12px;color:var(--text2);font-family:var(--mono);margin-bottom:6px;}
+	.student-section{display:inline-flex;align-items:center;background:rgba(59,130,246,0.1);color:var(--blue-light);border:1px solid rgba(59,130,246,0.2);border-radius:99px;padding:2px 9px;font-size:11px;font-weight:600;margin-bottom:14px;}
+	.qr-wrap{display:flex;justify-content:center;align-items:center;background:white;border-radius:10px;padding:8px;margin-bottom:14px;}
+	.student-actions{display:flex;gap:6px;flex-wrap:wrap;}
+
+	/* ── SECTION LIST ── */
+	.section-item{display:flex;justify-content:space-between;align-items:center;padding:15px 18px;background:var(--card);border:1px solid var(--border);border-radius:var(--r-sm);margin-bottom:8px;transition:border-color 0.18s;}
+	.section-item:hover{border-color:var(--border2);}
+	.section-item-left{display:flex;align-items:center;gap:12px;}
+	.section-dot{width:10px;height:10px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--teal));flex-shrink:0;}
+	.section-name{font-size:14px;font-weight:600;}
+	.section-count{font-size:12px;color:var(--text2);font-family:var(--mono);}
+
+	/* ── SCANNER ── */
+	.scanner-wrap{max-width:520px;background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:24px;}
+	#reader{border-radius:12px;overflow:hidden;border:2px solid var(--border);}
+	.scan-result{margin-top:16px;padding:16px 18px;background:rgba(59,130,246,0.05);border:1px solid rgba(59,130,246,0.15);border-radius:var(--r-sm);font-size:14px;min-height:60px;color:var(--text2);line-height:1.5;transition:all 0.3s;}
+	.scan-result.success{background:rgba(16,185,129,0.06);border-color:rgba(16,185,129,0.2);color:var(--green);}
+	.scan-result.error{background:rgba(239,68,68,0.06);border-color:rgba(239,68,68,0.2);color:var(--red);}
+	.scan-result.warn{background:rgba(245,158,11,0.06);border-color:rgba(245,158,11,0.2);color:var(--amber);}
+	.scan-controls{display:flex;gap:10px;margin-bottom:14px;}
+	.scan-status-bar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:var(--r-sm);background:rgba(255,255,255,0.03);border:1px solid var(--border);font-size:12px;color:var(--text3);margin-bottom:14px;}
+
+	/* ── COUNTS ── */
+	.count-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px;}
+	.count-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:18px;text-align:center;transition:transform 0.2s;}
+	.count-card:hover{transform:translateY(-2px);}
+	.count-num{font-size:32px;font-weight:800;font-family:var(--mono);letter-spacing:-1px;}
+	.count-lbl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text3);margin-top:4px;}
+
+	/* ── PRINT ── */
+	.print-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px;}
+	.print-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px;text-align:center;transition:transform 0.2s;}
+	.print-card:hover{transform:translateY(-2px);}
+	.print-card h4{font-size:13px;font-weight:700;margin-bottom:4px;}
+	.print-card p{font-size:11px;color:var(--text2);font-family:var(--mono);margin-bottom:10px;}
+	.print-qr{display:flex;justify-content:center;background:white;border-radius:8px;padding:8px;margin-bottom:10px;}
+
+	/* ── TOOLBAR ── */
+	.toolbar{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:22px;}
+
+	/* ── MODAL ── */
+	.modal-overlay{display:none;position:fixed;inset:0;z-index:200;background:rgba(7,9,15,0.85);backdrop-filter:blur(8px);align-items:center;justify-content:center;}
+	.modal-overlay.open{display:flex;}
+	.modal{background:var(--surface);border:1px solid var(--border2);border-radius:20px;padding:32px;width:440px;max-width:95vw;box-shadow:0 24px 80px rgba(0,0,0,0.6);animation:modalIn 0.22s cubic-bezier(.4,0,.2,1);}
+	@keyframes modalIn{from{opacity:0;transform:scale(0.95) translateY(10px);}to{opacity:1;transform:none;}}
+	.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;}
+	.modal-title{font-size:18px;font-weight:800;letter-spacing:-0.3px;}
+	.modal-close{width:30px;height:30px;border-radius:8px;border:none;background:rgba(255,255,255,0.06);color:var(--text2);cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:background 0.15s;}
+	.modal-close:hover{background:rgba(255,255,255,0.12);}
+	.modal .field{margin-bottom:16px;}
+	.modal .field input,.modal .field select{width:100%;}
+	.modal-footer{display:flex;gap:10px;justify-content:flex-end;margin-top:24px;padding-top:20px;border-top:1px solid var(--border);}
+
+	/* ── EMPTY ── */
+	.empty{text-align:center;padding:60px 20px;color:var(--text3);display:flex;flex-direction:column;align-items:center;gap:12px;}
+	.empty-icon{width:56px;height:56px;border-radius:16px;background:rgba(255,255,255,0.04);display:flex;align-items:center;justify-content:center;font-size:26px;}
+	.empty p{font-size:14px;font-weight:500;}
+
+	/* ── HERO ── */
+	.dashboard-hero{background:linear-gradient(135deg,rgba(59,130,246,0.08) 0%,rgba(20,184,166,0.06) 100%);border:1px solid rgba(59,130,246,0.12);border-radius:20px;padding:26px 30px;margin-bottom:24px;position:relative;overflow:hidden;}
+	.dashboard-hero::after{content:'';position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(59,130,246,0.1),transparent 70%);pointer-events:none;}
+	.hero-greeting{font-size:13px;font-weight:600;color:var(--blue-light);margin-bottom:4px;}
+	.hero-title{font-size:24px;font-weight:800;letter-spacing:-0.5px;margin-bottom:6px;}
+	.hero-sub{font-size:13px;color:var(--text2);}
+
+	/* ── TOAST ── */
+	.toast{position:fixed;bottom:24px;right:24px;z-index:999;background:var(--card);border:1px solid var(--border2);border-radius:12px;padding:14px 18px;display:flex;align-items:center;gap:12px;font-size:13px;font-weight:500;box-shadow:0 16px 48px rgba(0,0,0,0.5);animation:toastIn 0.3s cubic-bezier(.4,0,.2,1);max-width:320px;}
+	@keyframes toastIn{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:none;}}
+
+	/* ════════════════════════════
+	   RESPONSIVE BREAKPOINTS
+	════════════════════════════ */
+
+	/* ── TABLET (≤1024px) ── */
+	@media screen and (max-width:1024px){
+	  .stat-grid{grid-template-columns:repeat(2,1fr);}
+	  .grid-2{grid-template-columns:1fr;}
+	  .topbar{padding:14px 20px;}
+	  .content{padding:20px;}
+	  .topbar-sub{display:none;}
+	  .date-chip.date-only{display:none;}
+	  .site-footer{padding:14px 20px;}
+	}
+
+	/* ── MOBILE (≤768px) ── */
+	@media screen and (max-width:768px){
+	  /* slide sidebar off-screen; hamburger triggers it */
+	  .sidebar{
+	    position:fixed;top:0;left:0;height:100%;
+	    transform:translateX(-100%);
+	  }
+	  .sidebar.open{transform:translateX(0);}
+	  .hamburger{display:flex;}
+
+	  .app{overflow:visible;}
+	  .main{height:100vh;overflow:hidden;}
+
+	  .topbar{padding:12px 16px;}
+	  .topbar-title{font-size:16px;}
+	  .date-chip{padding:5px 10px;font-size:11px;}
+
+	  .content{padding:16px;}
+
+	  .stat-grid{grid-template-columns:repeat(2,1fr);gap:12px;}
+	  .stat-value{font-size:26px;}
+	  .stat-card{padding:16px;}
+
+	  .dashboard-hero{padding:18px 20px;border-radius:14px;}
+	  .hero-title{font-size:18px;}
+
+	  .grid-2{grid-template-columns:1fr;gap:14px;}
+
+	  /* enrollment form stacks */
+	  .form-row{flex-direction:column;}
+	  .form-row .field,.form-row .btn{width:100%;}
+	  .form-row .field input,.form-row .field select{width:100%;}
+
+	  /* tables scroll horizontally */
+	  .table-wrap{overflow-x:auto;}
+	  .cols-attend .table-header,
+	  .cols-attend .table-row{grid-template-columns:160px 100px 140px 80px;min-width:500px;}
+	  .cols-absent .table-header,
+	  .cols-absent .table-row{grid-template-columns:160px 100px 100px 80px;min-width:470px;}
+
+	  .student-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;}
+
+	  .scanner-wrap{max-width:100%;padding:16px;}
+
+	  .count-row{gap:8px;}
+	  .count-num{font-size:24px;}
+	  .count-card{padding:14px 10px;}
+
+	  .toolbar{flex-direction:column;align-items:stretch;}
+	  .toolbar .field,.toolbar .btn{width:100%;}
+
+	  .print-grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));}
+
+	  .site-footer{flex-direction:column;align-items:flex-start;gap:8px;padding:14px 16px;}
+	  .footer-links{gap:12px;}
+	  .toast{bottom:12px;right:12px;left:12px;max-width:none;}
+	}
+
+	/* ── SMALL PHONES (≤480px) ── */
+	@media screen and (max-width:480px){
+	  .stat-grid{grid-template-columns:1fr 1fr;gap:10px;}
+	  .stat-value{font-size:22px;}
+	  .stat-icon{width:30px;height:30px;font-size:14px;margin-bottom:10px;}
+	  .topbar-title{font-size:14px;}
+	  .hero-title{font-size:15px;}
+	  .hero-greeting{font-size:12px;}
+	  .dashboard-hero{padding:14px 16px;}
+	  .count-num{font-size:20px;}
+	  .site-footer .footer-links{flex-wrap:wrap;gap:8px;}
+	}
+
+	/* ── PRINT ── */
+	@media print{
+	  .sidebar,.topbar,.toolbar,.no-print,.toast,.hamburger,.sidebar-overlay,.site-footer{display:none!important;}
+	  .content{padding:0;}
+	  .print-grid{grid-template-columns:repeat(5,1fr);}
+	  .print-card{border:1px solid #ccc;break-inside:avoid;}
+	}
+	
+	.footer-links{
+display:flex;
+gap:20px;
+justify-content:center;
+}
+
+.footer-links a{
+text-decoration:none;
+font-weight:bold;
+cursor:pointer;
+}
+
+/* Hidden Popups */
+.modal{
+display:none;
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.5);
+}
+
+.modal-box{
+background:white;
+width:400px;
+max-width:90%;
+padding:25px;
+border-radius:12px;
+margin:10% auto;
+position:relative;
+}
+
+.close{
+position:absolute;
+right:15px;
+top:10px;
+font-size:25px;
+cursor:pointer;
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- SIDEBAR OVERLAY (mobile) -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+<!-- SIDEBAR -->
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="teacher-pill">
+      <span class="teacher-name">Student-Teacher Portal</span>
+    </div>
+  </div>
+  <div class="nav">
+    <div class="nav-group-label">Overview</div>
+    <button class="nav-btn active" onclick="showTab('dashboard')"><div class="nav-icon">📊</div>Dashboard</button>
+    <div class="nav-group-label">Manage</div>
+    <button class="nav-btn" onclick="showTab('sections')"><div class="nav-icon">🗂️</div>Sections</button>
+    <button class="nav-btn" onclick="showTab('students')"><div class="nav-icon">👥</div>Students</button>
+    <button class="nav-btn" onclick="showTab('scanner')"><div class="nav-icon">📷</div>QR Scanner</button>
+    <div class="nav-group-label">Reports</div>
+    <button class="nav-btn" onclick="showTab('logs')"><div class="nav-icon">📋</div>Attendance Logs</button>
+    <button class="nav-btn" onclick="showTab('absent')"><div class="nav-icon">🔔</div>Absent Tracker</button>
+    <button class="nav-btn" onclick="showTab('print')"><div class="nav-icon">🖨️</div>Print QR Cards</button>
+  </div>
+  <div class="sidebar-footer">
+    <button class="logout-btn" onclick="confirmLogout()"><div class="logout-icon">🚪</div>Log Out</button>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <!-- Hamburger (mobile only) -->
+      <button class="hamburger no-print" id="hamburgerBtn" onclick="toggleSidebar()" aria-label="Toggle navigation">☰</button>
+      <div>
+        <div class="topbar-title" id="topbarTitle">Dashboard</div>
+        <div class="topbar-sub" id="topbarSub">Welcome back! Here's what's happening today.</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="date-chip"><div class="live-dot"></div><span id="liveClock">--:--</span></div>
+      <div class="date-chip date-only" id="dateChip">Today</div>
+    </div>
+  </div>
+
+  <!-- Scrollable wrapper that includes content + footer -->
+  <div class="main-scroll">
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <div id="tab-dashboard" class="tab active">
+        <div class="dashboard-hero">
+          <div class="hero-greeting" id="dashGreeting">Good morning 👋</div>
+          <div class="hero-title" id="dashDate">Loading…</div>
+          <div class="hero-sub">Here's your classroom attendance summary.</div>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-card">
+            <div class="stat-glow" style="background:var(--blue)"></div>
+            <div class="stat-icon" style="background:rgba(59,130,246,0.12)">🗂️</div>
+            <div class="stat-value" style="color:var(--blue-light)" id="statSections">0</div>
+            <div class="stat-label">Total Sections</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-glow" style="background:var(--teal)"></div>
+            <div class="stat-icon" style="background:rgba(20,184,166,0.12)">👥</div>
+            <div class="stat-value" style="color:var(--teal-light)" id="statStudents">0</div>
+            <div class="stat-label">Enrolled Students</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-glow" style="background:var(--green)"></div>
+            <div class="stat-icon" style="background:rgba(16,185,129,0.12)">✅</div>
+            <div class="stat-value" style="color:var(--green)" id="statScans">0</div>
+            <div class="stat-label">Total Scans</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-glow" style="background:var(--amber)"></div>
+            <div class="stat-icon" style="background:rgba(245,158,11,0.12)">📅</div>
+            <div class="stat-value" style="color:var(--amber)" id="statToday">0</div>
+            <div class="stat-label">Today's Scans</div>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="glass">
+            <div class="glass-title">Scans per Section</div>
+            <div id="sectionBarChart"><div class="empty"><div class="empty-icon">📊</div><p>No data yet</p></div></div>
+          </div>
+          <div class="glass">
+            <div class="glass-title">Recent Activity</div>
+            <div id="recentActivity"><div class="empty"><div class="empty-icon">📋</div><p>No scans yet</p></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTIONS -->
+      <div id="tab-sections" class="tab">
+        <div class="toolbar no-print">
+          <button class="btn btn-primary" onclick="addNewSection()">＋ Add Section</button>
+        </div>
+        <div id="sectionList"></div>
+      </div>
+
+      <!-- STUDENTS -->
+      <div id="tab-students" class="tab">
+        <div class="glass no-print" style="margin-bottom:24px;">
+          <div class="glass-title">Enroll New Student</div>
+          <div class="form-row">
+            <div class="field" style="flex:2;min-width:160px;"><label>Full Name</label><input id="regName" type="text" placeholder="e.g. Juan Dela Cruz"/></div>
+            <div class="field" style="flex:1;min-width:130px;"><label>Student ID</label><input id="regID" type="text" placeholder="e.g. 2024-001"/></div>
+            <div class="field" style="flex:1;min-width:140px;"><label>Section</label><select id="regSection"><option value="">Select Section</option></select></div>
+            <button class="btn btn-primary" onclick="enrollStudent()" style="align-self:flex-end;flex-shrink:0;">Enroll</button>
+          </div>
+        </div>
+        <div class="student-grid" id="studentListContainer"></div>
+      </div>
+
+      <!-- SCANNER -->
+      <div id="tab-scanner" class="tab">
+        <div class="scanner-wrap">
+          <div class="glass-title">QR Code Scanner</div>
+          <div class="scan-controls no-print">
+            <button class="btn btn-primary" onclick="startScanner()">▶ Start Camera</button>
+            <button class="btn btn-ghost" onclick="stopScanner()">■ Stop</button>
+          </div>
+          <div class="scan-status-bar" id="scanStatusBar"><span>📷</span> Camera not started — click Start Camera to begin.</div>
+          <div id="reader"></div>
+          <div class="scan-result" id="scanResult">Ready. Point the camera at a student QR code to record attendance.</div>
+        </div>
+      </div>
+
+      <!-- ATTENDANCE LOGS -->
+      <div id="tab-logs" class="tab">
+        <div class="glass no-print" style="margin-bottom:20px;">
+          <div class="glass-title">Filter Logs</div>
+          <div class="form-row">
+            <div class="field"><label>Section</label><select id="attendanceSectionSelect" onchange="renderAttendance()"><option value="">All Sections</option></select></div>
+            <div class="field"><label>Date From</label><input type="date" id="dateFrom" onchange="renderAttendance()"/></div>
+            <div class="field"><label>Date To</label><input type="date" id="dateTo" onchange="renderAttendance()"/></div>
+            <button class="btn btn-ghost btn-sm" onclick="clearDateFilter()" style="align-self:flex-end;">Clear</button>
+            <button class="btn btn-warn btn-sm" onclick="clearSectionLogs()" style="align-self:flex-end;">Clear Section</button>
+            <button class="btn btn-teal btn-sm" onclick="exportCSV()" style="align-self:flex-end;">↓ Export CSV</button>
+          </div>
+        </div>
+        <div class="table-wrap cols-attend">
+          <div class="table-header"><span>Student Name</span><span>Student ID</span><span>Timestamp</span><span>Status</span></div>
+          <div id="attendanceLog"></div>
+        </div>
+      </div>
+
+      <!-- ABSENT TRACKER -->
+      <div id="tab-absent" class="tab">
+        <div class="glass no-print" style="margin-bottom:20px;">
+          <div class="glass-title">Filter</div>
+          <div class="form-row">
+            <div class="field"><label>Section</label><select id="absentSectionSelect" onchange="renderAbsentTracker()"><option value="">Select Section</option></select></div>
+            <div class="field"><label>Date</label><input type="date" id="absentDateFilter" onchange="renderAbsentTracker()"/></div>
+          </div>
+        </div>
+        <div class="count-row">
+          <div class="count-card"><div class="count-num" style="color:var(--green)" id="absPresentCount">0</div><div class="count-lbl">Present</div></div>
+          <div class="count-card"><div class="count-num" style="color:var(--amber)" id="absLateCount">0</div><div class="count-lbl">Late</div></div>
+          <div class="count-card"><div class="count-num" style="color:var(--red)" id="absAbsentCount">0</div><div class="count-lbl">Absent</div></div>
+        </div>
+        <div class="table-wrap cols-absent">
+          <div class="table-header"><span>Student Name</span><span>Student ID</span><span>Time In</span><span>Status</span></div>
+          <div id="absentLog"></div>
+        </div>
+      </div>
+
+      <!-- PRINT QR -->
+      <div id="tab-print" class="tab">
+        <div class="toolbar no-print">
+          <div class="field"><label>Section</label><select id="printSectionSelect" onchange="renderPrintPreview()"><option value="">Select Section</option></select></div>
+          <button class="btn btn-primary" onclick="window.print()" style="align-self:flex-end;">🖨️ Print QR Cards</button>
+        </div>
+        <div class="print-grid" id="printPreviewContainer">
+          <div class="empty" style="grid-column:1/-1"><div class="empty-icon">🖨️</div><p>Select a section to preview</p></div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+
+<!-- FOOTER -->
+<footer class="site-footer no-print">
+
+  <div class="footer-brand">
+    <div class="footer-brand-dot"></div>
+    Cristian faith Atienza ▪️ Developer
+  </div>
+
+  <div class="footer-links">
+    <a href="#" onclick="openModal('helpModal')">Help</a>
+    <a href="#" onclick="openModal('privacyModal')">Privacy</a>
+    <a href="#" onclick="openModal('termsModal')">Terms</a>
+    <a href="#" onclick="openModal('contactModal')">Contact</a>
+    <a href="#" onclick="openModal('ownerModal')">Owner Insight</a>
+  </div>
+
+  <!-- Help Popup -->
+  <div id="helpModal" class="modal">
+    <div class="modal-box">
+      <span class="close" onclick="closeModal('helpModal')">&times;</span>
+      <h2>Help Center</h2>
+      <p>
+        Welcome to the Student-Teacher Portal Help Center.<br><br>
+
+        • Dashboard – View attendance summaries and recent activity.<br>
+        • Sections – Create and manage class sections.<br>
+        • Students – Enroll, edit, or remove students and generate QR codes.<br>
+        • QR Scanner – Scan student QR codes to record attendance.<br>
+        • Attendance Logs – View and export attendance records.<br>
+        • Absent Tracker – Monitor present, late, and absent students.<br>
+        • Print QR Cards – Generate printable student QR cards.<br><br>
+
+        For technical concerns, please contact the system administrator.
+      </p>
+    </div>
+  </div>
+
+  <!-- Privacy Popup -->
+  <div id="privacyModal" class="modal">
+    <div class="modal-box">
+      <span class="close" onclick="closeModal('privacyModal')">&times;</span>
+      <h2>Privacy Policy</h2>
+      <p>
+        This portal stores student and attendance information locally in the browser for academic management purposes only.<br><br>
+
+        • Student records are used solely for attendance tracking.<br>
+        • Personal information is not shared with third parties.<br>
+        • Data remains private and accessible only to authorized users.<br>
+        • Users are responsible for protecting login credentials.<br>
+        • Regular backups are recommended to prevent data loss.
+      </p>
+    </div>
+  </div>
+
+  <!-- Terms Popup -->
+  <div id="termsModal" class="modal">
+    <div class="modal-box">
+      <span class="close" onclick="closeModal('termsModal')">&times;</span>
+      <h2>Terms & Conditions</h2>
+      <p>
+        By using this portal, you agree to the following:<br><br>
+
+        • Use the system only for educational and attendance purposes.<br>
+        • Maintain accurate student and attendance records.<br>
+        • Do not misuse, alter, or disrupt the system.<br>
+        • Unauthorized access or data manipulation is prohibited.<br>
+        • The administrator may update features or policies when necessary.<br><br>
+
+        Continued use of this portal indicates acceptance of these terms.
+      </p>
+    </div>
+  </div>
+
+  <!-- Contact Popup -->
+  <div id="contactModal" class="modal">
+    <div class="modal-box">
+      <span class="close" onclick="closeModal('contactModal')">&times;</span>
+      <h2>Contact Us</h2>
+      <p>Email: kapatienza060805@gmail.com</p>
+      <p>Phone: +63 993 585 3144</p>
+    </div>
+  </div>
+
+  <!-- Owner Insight Popup -->
+  <div id="ownerModal" class="modal">
+    <div class="modal-box">
+      <span class="close" onclick="closeModal('ownerModal')">&times;</span>
+      <h2>Owner Insight</h2><br>
+
+      <p>
+        As the developer of this Student Attendance Management Platform, I created this system to integrate modern technology into education and provide a smarter, faster, and more reliable way of managing attendance.
+
+        <br><br>
+
+        This platform helps reduce manual work, minimize errors, and improve the accuracy of attendance records through features such as QR-based attendance scanning, student registration, automated reports, and real-time monitoring.
+
+        <br><br>
+
+        It is designed to support teachers and administrators in managing student data efficiently while promoting accountability, discipline, and transparency in the academic environment.
+
+        <br><br>
+
+        With a strong focus on usability, performance, and user experience, the system allows users to navigate easily while benefiting from practical and meaningful tools.
+
+        <br><br>
+
+        This project reflects a commitment to innovation in education and continuous improvement, with the goal of building smarter academic systems that support effective learning and management.
+
+        <br><br>
+
+        Thank you for supporting this project as it continues to grow and improve.
+      </p>
+
+    </div>
+  </div>
+
+  <div class="footer-copy">
+    © <span id="footerYear"></span> All rights reserved. V11
+  </div>
+
+</footer>
+
+  </div><!-- /main-scroll -->
+</div><!-- /main -->
+</div><!-- /app -->
+
+<!-- EDIT MODAL -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Edit Student</div>
+      <button class="modal-close" onclick="closeEditModal()">✕</button>
+    </div>
+    <div class="field"><label>Full Name</label><input id="editName" type="text"/></div>
+    <div class="field"><label>Student ID (read-only)</label><input id="editSID" type="text" disabled style="opacity:0.4;cursor:not-allowed;"/></div>
+    <div class="field"><label>Section</label><select id="editSection"></select></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeEditModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveEditStudent()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* DATA */
+let students       = JSON.parse(localStorage.getItem('et_students'))  || [];
+let attendanceLogs = JSON.parse(localStorage.getItem('et_logs'))      || [];
+let sections       = JSON.parse(localStorage.getItem('et_sections'))  || [];
+
+function save() {
+  localStorage.setItem('et_students', JSON.stringify(students));
+  localStorage.setItem('et_logs',     JSON.stringify(attendanceLogs));
+  localStorage.setItem('et_sections', JSON.stringify(sections));
+}
+
+/* CLOCK */
+function updateClock() {
+  const now = new Date();
+  document.getElementById('liveClock').textContent = now.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+  document.getElementById('dateChip').textContent  = now.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+}
+updateClock(); setInterval(updateClock,1000);
+
+/* FOOTER YEAR */
+document.getElementById('footerYear').textContent = new Date().getFullYear();
+
+/* TOAST */
+function toast(msg,type='success') {
+  const icons={success:'✅',error:'❌',warn:'⚠️',info:'💡'};
+  const t=document.createElement('div');
+  t.className='toast';
+  t.innerHTML=`<span style="font-size:18px">${icons[type]||'💡'}</span><span>${msg}</span>`;
+  document.body.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transform='translateY(20px)';t.style.transition='all 0.3s';setTimeout(()=>t.remove(),300);},3000);
+}
+
+/* SIDEBAR TOGGLE (mobile) */
+function toggleSidebar() {
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('sidebarOverlay');
+  sidebar.classList.toggle('open');
+  overlay.classList.toggle('open');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebarOverlay').classList.remove('open');
+}
+
+/* NAVIGATION */
+const tabMeta={
+  dashboard:{title:'Dashboard',sub:"Welcome back! Here's what's happening today."},
+  sections:{title:'Section Manager',sub:'Create and manage your class sections.'},
+  students:{title:'Student Registry',sub:'Enroll and manage your students.'},
+  scanner:{title:'QR Scanner',sub:'Scan student QR codes to record attendance.'},
+  logs:{title:'Attendance Logs',sub:'View, filter, and export attendance records.'},
+  absent:{title:'Absent / Late Tracker',sub:'See who is present, late, or absent for any date.'},
+  print:{title:'Print QR Cards',sub:'Generate printable QR code sheets for your class.'},
+};
+
+function showTab(name) {
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b=>{
+    b.classList.toggle('active',b.getAttribute('onclick')===`showTab('${name}')`);
+  });
+  const m=tabMeta[name]||{};
+  document.getElementById('topbarTitle').textContent=m.title||name;
+  document.getElementById('topbarSub').textContent=m.sub||'';
+  if(name==='dashboard') renderDashboard();
+  if(name==='sections')  renderSectionList();
+  if(name==='students')  {populateRegSection();renderStudents();}
+  if(name==='logs')      {populateSectionSelects();renderAttendance();}
+  if(name==='absent')    {populateSectionSelects();renderAbsentTracker();}
+  if(name==='print')     {populateSectionSelects();renderPrintPreview();}
+  if(name!=='scanner')   stopScanner();
+  closeSidebar(); // auto-close on mobile after selecting
+}
+
+function confirmLogout() {
+  if(confirm('Log out of Teacher Dashboard?')) window.location.href='Index.html';
+}
+
+/* DASHBOARD */
+function renderDashboard() {
+  const hour=new Date().getHours();
+  document.getElementById('dashGreeting').textContent=hour<12?'☀️ Good morning!':hour<18?'🌤 Good afternoon!':'🌙 Good evening!';
+  document.getElementById('dashDate').textContent=new Date().toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  const todayStr=new Date().toISOString().slice(0,10);
+  const todayScans=attendanceLogs.filter(l=>l.timestamp.slice(0,10)===todayStr).length;
+  document.getElementById('statSections').textContent=sections.length;
+  document.getElementById('statStudents').textContent=students.length;
+  document.getElementById('statScans').textContent=attendanceLogs.length;
+  document.getElementById('statToday').textContent=todayScans;
+
+  const chartEl=document.getElementById('sectionBarChart');
+  if(!sections.length){chartEl.innerHTML='<div class="empty"><div class="empty-icon">📊</div><p>No sections yet</p></div>';return;}
+  const counts=sections.map(s=>attendanceLogs.filter(l=>l.section===s).length);
+  const max=Math.max(...counts,1);
+  chartEl.innerHTML=sections.map((sec,i)=>`
+    <div class="bar-row">
+      <span class="bar-label">${sec}</span>
+      <div class="bar-track"><div class="bar-fill" style="width:${Math.round(counts[i]/max*100)}%"></div></div>
+      <span class="bar-count">${counts[i]}</span>
+    </div>`).join('');
+
+  const recent=[...attendanceLogs].reverse().slice(0,6);
+  document.getElementById('recentActivity').innerHTML=recent.length
+    ?recent.map(r=>{
+        const init=r.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+        return `<div class="activity-item">
+          <div class="activity-avatar">${init}</div>
+          <div class="activity-info">
+            <div class="activity-name">${r.name}</div>
+            <div class="activity-meta">${r.section} · ${r.id}</div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+            <span class="badge badge-${r.status.toLowerCase()}">${r.status}</span>
+            <span class="activity-time">${new Date(r.timestamp).toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'})}</span>
+          </div>
+        </div>`;}).join('')
+    :'<div class="empty"><div class="empty-icon">📋</div><p>No scans yet</p></div>';
+}
+
+/* SECTIONS */
+function renderSectionList() {
+  const el=document.getElementById('sectionList');
+  if(!sections.length){el.innerHTML='<div class="empty"><div class="empty-icon">🗂️</div><p>No sections yet. Click "Add Section" to get started.</p></div>';return;}
+  el.innerHTML=sections.map((s,i)=>{
+    const count=students.filter(x=>x.section===s).length;
+    return `<div class="section-item">
+      <div class="section-item-left">
+        <div class="section-dot"></div>
+        <div><div class="section-name">${s}</div><div class="section-count">${count} student${count!==1?'s':''}</div></div>
+      </div>
+      <button class="btn btn-danger btn-sm" onclick="removeSection(${i})">Remove</button>
+    </div>`;}).join('');
+}
+
+function addNewSection() {
+  const name=prompt('Enter section name (e.g. BSIT-1A):');
+  if(!name?.trim()) return;
+  const trimmed=name.trim();
+  if(sections.includes(trimmed)){toast('Section already exists.','warn');return;}
+  sections.push(trimmed);
+  save();renderSectionList();populateRegSection();
+  toast(`Section "${trimmed}" added.`);
+}
+
+function removeSection(i) {
+  const name=sections[i];
+  const count=students.filter(s=>s.section===name).length;
+  if(!confirm(`Delete "${name}"${count>0?` and remove ${count} student(s)`:''}?`)) return;
+  students=students.filter(s=>s.section!==name);
+  attendanceLogs=attendanceLogs.filter(l=>l.section!==name);
+  sections.splice(i,1);
+  save();renderSectionList();populateRegSection();
+  toast(`Section "${name}" removed.`,'warn');
+}
+
+/* STUDENTS */
+function populateRegSection() {
+  const sel=document.getElementById('regSection');
+  if(!sel) return;
+  sel.innerHTML='<option value="">Select Section</option>'+sections.map(s=>`<option value="${s}">${s}</option>`).join('');
+}
+
+function enrollStudent() {
+  const name=document.getElementById('regName').value.trim();
+  const sid=document.getElementById('regID').value.trim();
+  const sec=document.getElementById('regSection').value;
+  if(!name||!sid||!sec){toast('All fields are required.','error');return;}
+  if(students.find(s=>s.id===sid)){toast('Student ID already exists.','error');return;}
+  students.push({uid:Date.now(),name,id:sid,section:sec});
+  save();renderStudents();
+  document.getElementById('regName').value='';
+  document.getElementById('regID').value='';
+  document.getElementById('regSection').value='';
+  toast(`${name} enrolled successfully!`);
+}
+
+function renderStudents() {
+  const container=document.getElementById('studentListContainer');
+  if(!students.length){container.innerHTML='<div class="empty" style="grid-column:1/-1"><div class="empty-icon">👥</div><p>No students enrolled yet.</p></div>';return;}
+  container.innerHTML='';
+  students.forEach(s=>{
+    const init=s.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+    const card=document.createElement('div');
+    card.className='student-card';
+    card.innerHTML=`
+      <div class="student-avatar">${init}</div>
+      <div class="student-name">${s.name}</div>
+      <div class="student-id">${s.id}</div>
+      <div style="margin-bottom:14px;"><span class="student-section">${s.section}</span></div>
+      <div class="qr-wrap" id="qr-${s.uid}"></div>
+      <div class="student-actions">
+        <button class="btn btn-ghost btn-sm" onclick="openEditModal(${s.uid})">✏️ Edit</button>
+        <button class="btn btn-ghost btn-sm" onclick="downloadQR(${s.uid},'${s.name.replace(/'/g,'')}')">↓ QR</button>
+        <button class="btn btn-danger btn-sm" onclick="removeStudent(${s.uid})">Delete</button>
+      </div>`;
+    container.appendChild(card);
+    new QRCode(document.getElementById(`qr-${s.uid}`),{text:`Student:${s.id}`,width:100,height:100});
+  });
+}
+
+function removeStudent(uid) {
+  if(!confirm('Delete this student?')) return;
+  students=students.filter(s=>s.uid!==uid);
+  save();renderStudents();toast('Student removed.','warn');
+}
+
+function downloadQR(uid,name) {
+  setTimeout(()=>{
+    const canvas=document.querySelector(`#qr-${uid} canvas`);
+    if(!canvas){toast('QR not ready yet.','warn');return;}
+    const a=document.createElement('a');
+    a.download=name.replace(/\s+/g,'_')+'_QR.png';
+    a.href=canvas.toDataURL('image/png');a.click();
+  },300);
+}
+
+let editingUID=null;
+function openEditModal(uid) {
+  const s=students.find(x=>x.uid===uid);if(!s)return;
+  editingUID=uid;
+  document.getElementById('editName').value=s.name;
+  document.getElementById('editSID').value=s.id;
+  const sel=document.getElementById('editSection');
+  sel.innerHTML=sections.map(sec=>`<option value="${sec}"${sec===s.section?' selected':''}>${sec}</option>`).join('');
+  document.getElementById('editModal').classList.add('open');
+}
+function closeEditModal(){document.getElementById('editModal').classList.remove('open');}
+function saveEditStudent() {
+  const s=students.find(x=>x.uid===editingUID);if(!s)return;
+  const newName=document.getElementById('editName').value.trim();
+  const newSec=document.getElementById('editSection').value;
+  if(!newName||!newSec){toast('Name and section required.','error');return;}
+  s.name=newName;s.section=newSec;
+  save();closeEditModal();renderStudents();toast('Student updated!');
+}
+document.getElementById('editModal').addEventListener('click',e=>{if(e.target===document.getElementById('editModal'))closeEditModal();});
+
+/* SCANNER */
+let qrScanner=null,lastScanUID=null;
+
+async function startScanner() {
+  const resultEl=document.getElementById('scanResult');
+  const statusEl=document.getElementById('scanStatusBar');
+  if(!qrScanner) qrScanner=new Html5Qrcode('reader');
+  statusEl.innerHTML='<span>🟡</span> Starting camera…';
+  try {
+    await qrScanner.start(
+      {facingMode:'environment'},
+      {fps:12,qrbox:{width:230,height:230}},
+      (text)=>{
+        if(!text.startsWith('Student:')) return;
+        const sid=text.replace('Student:','').trim();
+        if(sid===lastScanUID) return;
+        const student=students.find(s=>s.id===sid);
+        if(!student){
+          resultEl.className='scan-result error';
+          resultEl.innerHTML=`⚠️ <b>Unknown ID:</b> ${sid}`;return;
+        }
+        const now=new Date();
+        const todayStr=now.toISOString().slice(0,10);
+        const already=attendanceLogs.find(l=>l.id===sid&&l.timestamp.slice(0,10)===todayStr);
+        if(already){
+          resultEl.className='scan-result warn';
+          resultEl.innerHTML=`⚠️ <b>${student.name}</b> already scanned today at ${new Date(already.timestamp).toLocaleTimeString()}`;
+          lastScanUID=sid;setTimeout(()=>{lastScanUID=null;},5000);return;
+        }
+        const isLate=now.getHours()>8||(now.getHours()===8&&now.getMinutes()>30);
+        attendanceLogs.push({name:student.name,id:student.id,section:student.section,timestamp:now.toISOString(),status:isLate?'Late':'Present'});
+        save();lastScanUID=sid;setTimeout(()=>{lastScanUID=null;},3000);
+        resultEl.className='scan-result success';
+        resultEl.innerHTML=`✅ <b>${student.name}</b> — <span style="font-family:var(--mono);font-size:12px">${student.id}</span><br>
+          <span style="font-size:12px;opacity:0.8">${student.section} · ${now.toLocaleTimeString()} · ${isLate?'⚠️ Late':'🟢 Present'}</span>`;
+      }
+    );
+    statusEl.innerHTML='<span>🟢</span> Camera active — scanning for QR codes…';
+  } catch(err) {
+    statusEl.innerHTML='<span>🔴</span> Camera error';
+    resultEl.className='scan-result error';
+    resultEl.innerHTML=`❌ ${err.message}`;
+  }
+}
+function stopScanner() {
+  if(qrScanner&&qrScanner.isScanning){
+    qrScanner.stop().catch(()=>{});
+    const s=document.getElementById('scanStatusBar');
+    if(s) s.innerHTML='<span>⚫</span> Camera stopped.';
+  }
+}
+
+/* SELECTS */
+function populateSectionSelects() {
+  const map={
+    attendanceSectionSelect:'<option value="">All Sections</option>',
+    absentSectionSelect:'<option value="">Select Section</option>',
+    printSectionSelect:'<option value="">Select Section</option>',
+  };
+  Object.entries(map).forEach(([id,def])=>{
+    const el=document.getElementById(id);if(!el)return;
+    el.innerHTML=def+sections.map(s=>`<option value="${s}">${s}</option>`).join('');
+  });
+}
+
+/* ATTENDANCE LOGS */
+function renderAttendance() {
+  const section=document.getElementById('attendanceSectionSelect').value;
+  const from=document.getElementById('dateFrom').value;
+  const to=document.getElementById('dateTo').value;
+  let filtered=attendanceLogs.filter(log=>{
+    if(section&&log.section!==section) return false;
+    const d=log.timestamp.slice(0,10);
+    if(from&&d<from) return false;
+    if(to&&d>to) return false;
+    return true;
+  });
+  const container=document.getElementById('attendanceLog');
+  if(!filtered.length){container.innerHTML='<div class="empty"><div class="empty-icon">📋</div><p>No logs found.</p></div>';return;}
+  container.innerHTML=[...filtered].reverse().map(log=>{
+    const init=log.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+    return `<div class="table-row">
+      <span style="display:flex;align-items:center;gap:10px;">
+        <div style="width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--blue),#8b5cf6);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;">${init}</div>
+        <span style="font-weight:600">${log.name}</span>
+      </span>
+      <span style="font-family:var(--mono);font-size:12px;color:var(--text2)">${log.id}</span>
+      <span style="font-family:var(--mono);font-size:12px;color:var(--text2)">${new Date(log.timestamp).toLocaleString('en-US',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})}</span>
+      <span><span class="badge badge-${log.status.toLowerCase()}">${log.status}</span></span>
+    </div>`;}).join('');
+}
+
+function clearDateFilter(){document.getElementById('dateFrom').value='';document.getElementById('dateTo').value='';renderAttendance();}
+function clearSectionLogs(){
+  const sec=document.getElementById('attendanceSectionSelect').value;
+  if(!sec){toast('Select a specific section first.','warn');return;}
+  if(!confirm(`Clear all logs for "${sec}"?`)) return;
+  attendanceLogs=attendanceLogs.filter(l=>l.section!==sec);
+  save();renderAttendance();toast(`Logs for "${sec}" cleared.`,'warn');
+}
+function exportCSV(){
+  const rows=[['Name','Student ID','Section','Timestamp','Status']];
+  attendanceLogs.forEach(r=>rows.push([`"${r.name}"`,r.id,r.section,r.timestamp,r.status]));
+  const csv=rows.map(r=>r.join(',')).join('\n');
+  const blob=new Blob([csv],{type:'text/csv'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`attendance_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();toast('CSV exported!');
+}
+
+/* ABSENT TRACKER */
+function renderAbsentTracker(){
+  const section=document.getElementById('absentSectionSelect').value;
+  const date=document.getElementById('absentDateFilter').value||new Date().toISOString().slice(0,10);
+  const secStudents=students.filter(s=>s.section===section);
+  const dayLogs=attendanceLogs.filter(l=>l.section===section&&l.timestamp.slice(0,10)===date);
+  let present=0,late=0,absent=0,html='';
+  secStudents.forEach(student=>{
+    const log=dayLogs.find(l=>l.id===student.id);
+    const status=log?log.status:'Absent';
+    const timeIn=log?new Date(log.timestamp).toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'}):'--:--';
+    if(status==='Present') present++;
+    else if(status==='Late') late++;
+    else absent++;
+    const init=student.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+    html+=`<div class="table-row">
+      <span style="display:flex;align-items:center;gap:10px;">
+        <div style="width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--blue),#8b5cf6);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;">${init}</div>
+        <span style="font-weight:600">${student.name}</span>
+      </span>
+      <span style="font-family:var(--mono);font-size:12px;color:var(--text2)">${student.id}</span>
+      <span style="font-family:var(--mono);font-size:12px;color:var(--text2)">${timeIn}</span>
+      <span><span class="badge badge-${status.toLowerCase()}">${status}</span></span>
+    </div>`;
+  });
+  document.getElementById('absentLog').innerHTML=html||'<div class="empty"><div class="empty-icon">👥</div><p>No students in this section.</p></div>';
+  document.getElementById('absPresentCount').textContent=present;
+  document.getElementById('absLateCount').textContent=late;
+  document.getElementById('absAbsentCount').textContent=absent;
+}
+
+/* PRINT */
+function renderPrintPreview(){
+  const section=document.getElementById('printSectionSelect').value;
+  const filtered=section?students.filter(s=>s.section===section):[];
+  const container=document.getElementById('printPreviewContainer');
+  if(!filtered.length){container.innerHTML='<div class="empty" style="grid-column:1/-1"><div class="empty-icon">🖨️</div><p>Select a section to preview QR cards.</p></div>';return;}
+  container.innerHTML=filtered.map(s=>`
+    <div class="print-card">
+      <h4>${s.name}</h4>
+      <p>${s.id}</p>
+      <div class="print-qr" id="pqr-${s.uid}"></div>
+      <button class="btn btn-ghost btn-sm no-print" onclick="downloadQR(${s.uid},'${s.name.replace(/'/g,'')}')">↓ Save PNG</button>
+    </div>`).join('');
+  filtered.forEach(s=>{new QRCode(document.getElementById(`pqr-${s.uid}`),{text:`Student:${s.id}`,width:120,height:120});});
+}
+
+/* INIT */
+document.addEventListener('DOMContentLoaded',()=>{
+  document.getElementById('absentDateFilter').value=new Date().toISOString().slice(0,10);
+  renderDashboard();
+});
+
+function openModal(id){
+document.getElementById(id).style.display="block";
+}
+
+function closeModal(id){
+document.getElementById(id).style.display="none";
+}
+</script>
+</body>
+</html>
